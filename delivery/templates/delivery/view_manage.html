@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View / Manage Job | Jobify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            padding: 30px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #173b35;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-bottom: 18px;
+            margin-top: 30px;
+        }
+
+        p {
+            color: #667085;
+            margin-bottom: 15px;
+        }
+
+        .navigation {
+            margin: 20px 0;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: #087f68;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border: 1px solid #e2e8e6;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf3f1;
+            color: #284c43;
+        }
+
+        tr:hover {
+            background: #f8fbfa;
+        }
+
+        .status {
+            background: #d8f5e8;
+            color: #087f50;
+            padding: 6px 12px;
+            border-radius: 15px;
+        }
+
+        .logo-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 25px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            margin-top: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dedb;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #087f68;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            background: #087f68;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #056653;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media(max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .section {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 750px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- JOB DETAILS -->
+
+    <h1>{{ job.job_title }} - {{ job.company_name }}</h1>
+
+    <p>Manage job details, additional openings, and candidate applications.</p>
+
+    <div class="navigation">
+
+        <a href="{% url 'open_update_job' job.id %}">
+            EDIT THIS JOB
+        </a>
+
+        <a href="{% url 'show_job' %}">
+            ALL POSTED JOBS
+        </a>
+
+        <a href="{% url 'admin_home' %}">
+            ADMIN DASHBOARD
+        </a>
+
+    </div>
+
+
+    <!-- CANDIDATE APPLICATIONS -->
+
+    <div class="section">
+
+        <h2>Candidate Applications ({{ applications|length }})</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Applicant</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Location</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for application in applications %}
+
+                <tr>
+
+                    <td>{{ application.applicant_name }}</td>
+
+                    <td>{{ application.email }}</td>
+
+                    <td>{{ application.mobile }}</td>
+
+                    <td>{{ application.location }}</td>
+
+                    <td>{{ application.applied_date }}</td>
+
+                    <td>
+                        <span class="status">
+                            {{ application.status }}
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty">
+                        No applications received for this job yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- SPECIALIZED OPENINGS -->
+
+    <div class="section">
+
+        <h2>Specialized Openings / Team Tracks</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Track / Role</th>
+                    <th>Image</th>
+                    <th>Description</th>
+                    <th>Base Package</th>
+                    <th>Remote Friendly</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for track in tracks %}
+
+                <tr>
+
+                    <td>{{ track.track_title }}</td>
+
+                    <td>
+                        {% if track.track_image_url %}
+                            <img src="{{ track.track_image_url }}"
+                                 class="logo-thumb"
+                                 alt="Track Image">
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+
+                    <td>{{ track.description }}</td>
+
+                    <td>₹{{ track.base_package }}</td>
+
+                    <td>
+                        {% if track.remote_friendly %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No additional tracks added.
+                        You can add one below.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ADD NEW TEAM TRACK -->
+
+    <div class="section">
+
+        <h2>Add New Team Track / Opening</h2>
+
+        <div class="form-container">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <label for="track_title">
+                    Track / Sub-Role Title:
+                </label>
+
+                <input
+                    type="text"
+                    id="track_title"
+                    name="track_title"
+                    placeholder="e.g. Core API Team / Lead Track"
+                    required
+                >
+
+                <label for="description">
+                    Track Responsibilities & Requirements:
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="Describe track responsibilities..."
+                    required
+                ></textarea>
+
+                <label for="base_package">
+                    Starting Package / Budget (₹):
+                </label>
+
+                <input
+                    type="number"
+                    id="base_package"
+                    name="base_package"
+                    placeholder="e.g. 900000"
+                    min="0"
+                    required
+                >
+
+                <label>
+                    <input
+                        type="checkbox"
+                        name="remote_friendly"
+                        value="True"
+                    >
+                    Remote Work Permitted
+                </label>
+
+                <label for="track_image_url">
+                    Track Image URL:
+                </label>
+
+                <input
+                    type="url"
+                    id="track_image_url"
+                    name="track_image_url"
+                    placeholder="https://images.unsplash.com/..."
+                >
+
+                <button type="submit">
+                    Add Track / Opening
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

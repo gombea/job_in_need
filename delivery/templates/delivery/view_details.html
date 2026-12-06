@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ job.job_title }} | {{ job.company_name }}</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f0f2ef;
+            color: #26332e;
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+
+        .nav-bar {
+            max-width: 920px;
+            margin: 0 auto 20px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-bar h3 {
+            margin: 0;
+            text-align: left;
+            font-family: Georgia, serif;
+        }
+
+        .nav-bar small {
+            color: #777;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            text-decoration: none;
+            color: white;
+            background: #126448;
+            padding: 10px 13px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .btn-nav:hover {
+            opacity: 0.85;
+        }
+
+        .details-card {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 22px;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .job-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .job-header img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .job-header h2 {
+            margin: 0 0 6px;
+            font-family: Georgia, serif;
+            font-size: 27px;
+        }
+
+        .job-header h4 {
+            margin: 0 0 10px;
+            color: #126448;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .badge-active {
+            background: #d8f5df;
+            color: #16723b;
+        }
+
+        .badge-closed {
+            background: #ffe0e0;
+            color: #b32626;
+        }
+
+        .badge-fulltime {
+            background: #e1e7ff;
+            color: #344eaa;
+        }
+
+        .badge-internship {
+            background: #f0ddff;
+            color: #7436a4;
+        }
+
+        .badge-parttime {
+            background: #fff0d5;
+            color: #a36512;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e5e5;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            width: 165px;
+            min-width: 165px;
+            font-weight: bold;
+            color: #34445a;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #39443f;
+        }
+
+        .description-box {
+            white-space: pre-line;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e0e5e9;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            margin-top: 28px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+        }
+
+        .btn-success {
+            background: #0d9b68;
+        }
+
+        .btn-warning {
+            background: linear-gradient(180deg, #f5a900, #d97706);
+        }
+
+        .btn-portal {
+            background: #475569;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .badge-fulltime {
+            background: #dce5ff;
+            color: #344eaa;
+        }
+
+        .specialization-section {
+            max-width: 820px;
+            margin: 25px auto;
+        }
+
+        .specialization-section h3 {
+            font-family: Georgia, serif;
+        }
+
+        .specialization-section table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .specialization-section th,
+        .specialization-section td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .specialization-section th {
+            background: #126448;
+            color: white;
+        }
+
+        @media(max-width: 600px) {
+            .nav-bar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .details-card {
+                padding: 15px;
+            }
+
+            .job-header {
+                align-items: flex-start;
+            }
+
+            .job-header img {
+                width: 65px;
+                height: 65px;
+            }
+
+            .job-header h2 {
+                font-size: 20px;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .detail-label {
+                width: auto;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+
+            .specialization-section {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <div class="nav-bar">
+
+        <div>
+            <h3>Job Details</h3>
+            <small>Logged in as: {{ username }}</small>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="#"
+               class="btn-nav">
+                BACK TO JOBS
+            </a>
+
+            <a href="{% url 'save_job' job.id username %}"
+               class="btn-nav">
+                SAVED JOBS
+            </a>
+
+            <a href="#"
+               class="btn-nav">
+                MY APPLICATIONS
+            </a>
+
+            <a href="{% url 'signout' %}"
+               class="btn-nav"
+               style="background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: #b91c1c;">
+                LOG OUT
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Job Details Card -->
+
+    <div class="details-card">
+
+        <!-- Job Header -->
+
+        <div class="job-header">
+
+            <img src="{{ job.company_logo }}"
+                 alt="{{ job.company_name }} Logo"
+                 style="width: 90px; height: 90px; object-fit: cover;">
+
+            <div>
+
+                <h2 style="margin: 0 0 6px 0; text-align: left;">
+                    {{ job.job_title }}
+                </h2>
+
+                <h4 style="margin: 0 0 10px 0; color: var(--brand); text-align: left;">
+                    {{ job.company_name }}
+                </h4>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+
+                    <span class="badge {% if job.job_status == 'Active' %}badge-active{% else %}badge-closed{% endif %}">
+                        {{ job.job_status }}
+                    </span>
+
+                    <span class="badge {% if job.employment_type == 'Full-Time' %}badge-fulltime{% elif job.employment_type == 'Internship' %}badge-internship{% else %}badge-parttime{% endif %}">
+                        {{ job.employment_type }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 14 Field Specification Details -->
+
+        <div class="detail-row">
+            <div class="detail-label">Job Role:</div>
+            <div class="detail-value">
+                <strong>{{ job.job_role }}</strong>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Company Name:</div>
+            <div class="detail-value">
+                {{ job.company_name }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Job Location:</div>
+            <div class="detail-value">
+                {{ job.job_location }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Employment Type:</div>
+            <div class="detail-value">
+                {{ job.employment_type }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Salary / Package:</div>
+            <div class="detail-value">
+                <strong>{{ job.salary_package }}</strong>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Experience Required:</div>
+            <div class="detail-value">
+                {{ job.experience_required }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Required Skills:</div>
+            <div class="detail-value">
+                {{ job.required_skills }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Number of Openings:</div>
+            <div class="detail-value">
+                {{ job.number_of_openings }}
+                opening{{ job.number_of_openings|pluralize }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Application Deadline:</div>
+            <div class="detail-value">
+                {{ job.application_deadline|default:"Ongoing / Rolling" }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Job Posted Date:</div>
+            <div class="detail-value">
+                {{ job.job_posted_date|date:"F d, Y" }}
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-label">Official Apply Link:</div>
+            <div class="detail-value">
+
+                <a href="{{ job.apply_link }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   style="color: #126448; word-break: break-all;">
+
+                    {{ job.apply_link }}
+
+                </a>
+
+            </div>
+        </div>
+
+
+        <!-- Full Job Description -->
+
+        <div style="margin-top: 20px;">
+
+            <h4 style="margin-bottom: 8px;">
+                Full Job Description
+            </h4>
+
+            <div class="description-box">
+                {{ job.job_description }}
+            </div>
+
+        </div>
+
+
+        <!-- Application / Bookmark Actions -->
+
+        <div class="action-buttons">
+
+            {% if is_applied %}
+
+                <span class="badge badge-fulltime"
+                      style="padding: 10px 16px; font-size: 14px;">
+                    Already Applied
+                </span>
+
+            {% else %}
+
+                <a href="#"
+                   class="btn btn-success"
+                   style="padding: 12px 24px; font-size: 15px;">
+
+                    Apply for this Job
+
+                </a>
+
+            {% endif %}
+
+
+            {% if is_saved %}
+
+                <span class="badge badge-active"
+                      style="padding: 10px 16px; font-size: 14px;">
+
+                    Bookmarked in Saved Jobs
+
+                </span>
+
+            {% else %}
+
+                <a href="#"
+                   class="btn btn-warning"
+                   style="padding: 12px 24px; font-size: 15px;">
+
+                    Save / Bookmark Job
+
+                </a>
+
+            {% endif %}
+
+
+            {% if job.apply_link and job.apply_link != '#' %}
+
+                <a href="{{ job.apply_link }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-portal"
+                   style="padding: 12px 24px; font-size: 15px;">
+
+                    Visit Company Portal ↗
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Specialized Team Tracks if any -->
+
+    {% if itemList %}
+
+    <div class="specialization-section">
+
+        <h3>Related Specializations</h3>
+
+        <table border="1">
+
+            <thead>
+                <tr>
+                    <th>Specialization</th>
+                    <th>Details</th>
+                    <th>Salary</th>
+                    <th>Remote</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in itemList %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ item.name }}</strong>
+                    </td>
+
+                    <td>
+                        {{ item.description }}
+                    </td>
+
+                    <td>
+                        {{ item.price }}
+                    </td>
+
+                    <td>
+                        {{ item.vegetarian|yesno:"Yes,No" }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard/Job_in_need</title>
+    
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="admin-body">
+
+    <!-- Header -->
+    <header class="admin-header">
+
+        <h2>Job In Need</h2>
+
+        <a href="{% url 'signout' %}" class="logout-btn">
+            Logout
+        </a>
+
+    </header>
+
+
+    <!-- Welcome Section -->
+    <div class="admin-welcome">
+
+        <p class="admin-label">JOB IN NEED / ADMINISTRATION</p>
+
+        <h1>Hiring Dashboard</h1>
+
+        <p>
+            Welcome, <strong>Admin!</strong>
+            Manage hiring drives, job notifications and applicants.
+        </p>
+
+    </div>
+
+
+    <!-- Dashboard Cards -->
+    <div class="admin-container">
+
+
+        <!-- Post Job Card -->
+        <a href="{% url 'open_add_job' %}" class="admin-card">
+
+            <img src="{% static 'images/posting.jpg' %}"
+                 alt="Post a new job">
+
+            <div class="card-content">
+
+                <h2>Post a New Job</h2>
+
+                <p>
+                    Create and publish new job opportunities
+                    for candidates.
+                </p>
+
+                <span>Post Job →</span>
+
+            </div>
+
+        </a>
+
+
+        <!-- Manage Job Card -->
+        <a href="{% url 'show_job' %}" class="admin-card">
+
+            <img src="{% static 'images/manage.jpg' %}"
+                 alt="Manage posted jobs">
+
+            <div class="card-content">
+
+                <h2>Manage Posted Jobs</h2>
+
+                <p>
+                    View, update and delete your
+                    existing job notifications.
+                </p>
+
+                <span>Manage Jobs →</span>
+
+            </div>
+
+        </a>
+
+
+        <!-- View Candidates Card -->
+        <a href="#" class="admin-card">
+
+            <img src="{% static 'images/view_application.jpg' %}"
+                 alt="View candidate applications">
+
+            <div class="card-content">
+
+                <h2>View Candidates</h2>
+
+                <p>
+                    Check candidate details and
+                    review job applications.
+                </p>
+
+                <span>View Applicants →</span>
+
+            </div>
+
+        </a>
+
+
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="admin-footer" >
+
+        <p>© 2026 Job In Need | All Rights Reserved</p>
+
+    </footer>
+
+</body>
+
+</html>

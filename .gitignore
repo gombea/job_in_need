@@ -16,3 +16,11 @@ db.sqlite3
 
 # IDE
 .vscode/
+
+
+myenv/
+venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+.env

@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from .models import Customer, JobNotification, SavedJob, AppliedJob
+from django.db.models import Q
 # Create your views here.
 def index(request):
     #return HttpResponse("Welcome To job in need")
@@ -339,4 +340,36 @@ def job_seeker_home(request, username):
             'jobList': jobList,
             'username': username
         }
+    )
+
+
+def view_candidate(request):
+
+    # Get all candidate applications
+    applications = AppliedJob.objects.select_related(
+        'customer',
+        'job'
+    ).order_by('-applied_at')
+
+    # Search candidates by name, email or job title
+    search_query = request.GET.get('search', '').strip()
+
+    if search_query:
+        applications = applications.filter(
+            Q(customer__username__icontains=search_query) |
+            Q(customer__email__icontains=search_query) |
+            Q(job__job_title__icontains=search_query) |
+            Q(job__company_name__icontains=search_query)
+        )
+
+    context = {
+        'applications': applications,
+        'total_applications': applications.count(),
+        'search_query': search_query
+    }
+
+    return render(
+        request,
+        'delivery/view_candidate.html',
+        context
     )

@@ -298,7 +298,7 @@
 
         <div class="nav-links">
 
-            <a href="#"
+            <a href="javascript:history.back()"
                class="btn-nav">
                 BACK TO JOBS
             </a>
@@ -308,7 +308,7 @@
                 SAVED JOBS
             </a>
 
-            <a href="#"
+            <a href="{% url 'application_history' username %}"
                class="btn-nav">
                 MY APPLICATIONS
             </a>
@@ -481,7 +481,7 @@
 
             {% else %}
 
-                <a href="#"
+                <a href="{% url 'apply_job' job.id username %}"
                    class="btn btn-success"
                    style="padding: 12px 24px; font-size: 15px;">
 
@@ -503,7 +503,7 @@
 
             {% else %}
 
-                <a href="#"
+                <a href="{% url 'save_job' job.id username %}"
                    class="btn btn-warning"
                    style="padding: 12px 24px; font-size: 15px;">
 

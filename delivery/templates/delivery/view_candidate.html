@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>View Candidates | Job In Need</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=2">
+</head>
+
+<body class="candidate-admin-page">
+
+    <!-- Header -->
+    <div class="candidate-header">
+
+        <div>
+            <h2>Candidate Management</h2>
+            <p>View and manage candidate applications</p>
+        </div>
+
+        <a href="{% url 'admin_home' %}" class="candidate-back-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- Dashboard Summary -->
+    <div class="candidate-container">
+
+        <div class="candidate-summary">
+
+            <div class="candidate-summary-card">
+                <h3>{{ total_applications }}</h3>
+                <p>Total Applications</p>
+            </div>
+
+            <div class="candidate-summary-card">
+                <h3>{{ total_applications }}</h3>
+                <p>Applications Received</p>
+            </div>
+
+        </div>
+
+
+        <!-- Search Section -->
+        <div class="candidate-search-card">
+
+            <h3>Search Candidates</h3>
+
+            <form method="GET" action="{% url 'view_candidate' %}">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search by candidate, email, job or company..."
+                    value="{{ search_query }}"
+                >
+
+                <button type="submit">Search</button>
+
+                <a href="{% url 'view_candidate' %}" class="candidate-reset-btn">
+                    Reset
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- Applications Table -->
+        <div class="candidate-table-card">
+
+            <h3>Candidate Applications</h3>
+
+            <div class="candidate-table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Sl.No</th>
+                            <th>Candidate Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Address</th>
+                            <th>Applied Job</th>
+                            <th>Company</th>
+                            <th>Applied Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for application in applications %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ application.customer.username }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ application.customer.email }}
+                            </td>
+
+                            <td>
+                                {{ application.customer.mobile }}
+                            </td>
+
+                            <td>
+                                {{ application.customer.address }}
+                            </td>
+
+                            <td>
+                                {{ application.job.job_title }}
+                            </td>
+
+                            <td>
+                                {{ application.job.company_name }}
+                            </td>
+
+                            <td>
+                                {{ application.applied_at|date:"d M Y, h:i A" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="candidate-empty">
+
+                                {% if search_query %}
+                                    No candidates found matching your search.
+                                {% else %}
+                                    No applications received yet.
+                                {% endif %}
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="candidate-footer">
+        © 2026 Job In Need | All Rights Reserved
+    </footer>
+
+</body>
+</html>

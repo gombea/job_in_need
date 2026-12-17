@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from .models import Customer, JobNotification, SavedJob, AppliedJob
 from django.db.models import Q
+
+
+
 # Create your views here.
 def index(request):
     #return HttpResponse("Welcome To job in need")
@@ -11,7 +14,6 @@ def open_signup(request):
     #return HttpResponse("This is signup page")
     return render(request, 'delivery/signup.html')
     
-
 
 def signup(request):
     if request.method == 'POST':

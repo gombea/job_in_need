@@ -1,44 +1,63 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Sign In Page</title>
-
+    <title>Sign In | Job In Need</title>
     {% load static %}
-
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'public.css' %}">
 </head>
-
-<body class="signin-body">
-
-    <h2 class="signin-heading">Sign in below</h2>
-
-    <form action="{% url 'signin' %}" method="post" class="myform">
-
-        {% csrf_token %}
-
-        <div class="form-group">
-            <label>Username:</label>
-            <input type="text" name="username" required>
+<body class="auth-page">
+<div class="auth-shell">
+    <aside class="auth-brand-panel">
+        <a class="brand" href="{% url 'index' %}"><span class="brand-mark">JN</span><span>Job In Need</span></a>
+        <div class="auth-promo">
+            <span class="eyebrow" style="color:#5eead4">Welcome back</span>
+            <h1>Your next opportunity is closer.</h1>
+            <p>Sign in to explore roles, manage saved jobs, and continue building your career.</p>
+            <div class="auth-benefits"><span>✓ Curated opportunities</span><span>✓ Application tracking</span></div>
         </div>
-
-        <br>
-
-        <div class="form-group">
-            <label>Password:</label>
-            <input type="password" name="password" required>
+        <div></div>
+    </aside>
+    <main class="auth-content">
+        <div>
+            <section class="auth-card">
+                <h2>Welcome back</h2>
+                <p>Enter your credentials to access your Job In Need account.</p>
+                <form action="{% url 'signin' %}" method="post" class="auth-form" id="signin-form">
+                    {% csrf_token %}
+                    {% if error %}<div class="auth-message">{{ error }}</div>{% endif %}
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <div class="input-wrap"><input id="username" type="text" name="username" placeholder="Enter your username" autocomplete="username" required></div>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button class="password-toggle" type="button" aria-controls="password" aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+                    <button class="submit-button" type="submit">Sign In</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a href="{% url 'open_signup' %}">Create Account</a></p>
+            </section>
+            <div class="back-home"><a href="{% url 'index' %}">← Back to Home</a></div>
         </div>
-
-        <br>
-
-        <button type="submit">SIGN IN</button>
-        <button type="reset">CANCEL</button>
-
-    </form>
-
+    </main>
+</div>
+<script>
+document.querySelector('.password-toggle').addEventListener('click', function () {
+    const password = document.getElementById('password');
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    this.textContent = show ? 'Hide' : 'Show';
+    this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+document.getElementById('signin-form').addEventListener('submit', function () {
+    const button = this.querySelector('.submit-button');
+    button.textContent = 'Signing In…';
+});
+</script>
 </body>
 </html>

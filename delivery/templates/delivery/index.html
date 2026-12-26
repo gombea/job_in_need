@@ -1,54 +1,104 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Job in need</title>
+    <title>Job In Need | Find the Right Job</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'public.css' %}">
 </head>
+<body class="landing-page">
+    <header class="landing-header">
+        <nav class="landing-nav" aria-label="Primary navigation">
+            <a class="brand" href="{% url 'index' %}"><span class="brand-mark">JN</span><span>Job In Need</span></a>
+            <div class="nav-links">
+                <a href="{% url 'index' %}">Home</a>
+                <a href="#about">About</a>
+                <a href="#features">Features</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div class="nav-actions">
+                <a class="button button-secondary" href="{% url 'open_signin' %}">Sign In</a>
+                <a class="button button-primary" href="{% url 'open_signup' %}">Sign Up</a>
+            </div>
+        </nav>
+    </header>
 
-<body bgcolor="bisque">
+    <main>
+        <section class="hero" id="about">
+            <div class="hero-inner">
+                <div>
+                    <span class="eyebrow">A smarter career platform</span>
+                    <h1>Find the Right Job. Build Your Future.</h1>
+                    <p class="hero-copy">Connect your talent with meaningful opportunities. Job In Need helps job seekers discover roles and helps administrators manage hiring with clarity.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="{% url 'open_signin' %}">Explore Jobs <span aria-hidden="true">→</span></a>
+                        <a class="button button-secondary" href="{% url 'open_signup' %}">Get Started</a>
+                    </div>
+                    <div class="hero-proof">
+                        <div><strong>One</strong>connected platform</div>
+                        <div><strong>Simple</strong>job applications</div>
+                        <div><strong>Clear</strong>career opportunities</div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <img src="{% static 'images/office.jpg' %}" alt="Professional team collaborating in an office">
+                    <div class="floating-card floating-one"><span>Opportunity status</span><strong>New roles available</strong></div>
+                    <div class="floating-card floating-two"><span>Career progress</span><strong>Applications in focus</strong></div>
+                </div>
+            </div>
+        </section>
 
-    <!-- Main Section -->
-    <div align="center">
+        <section class="section" id="features">
+            <div class="section-inner">
+                <div class="section-heading">
+                    <span class="eyebrow">Built for career growth</span>
+                    <h2>Everything you need to move forward</h2>
+                    <p>A focused experience for finding opportunities, organizing applications, and managing hiring.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card"><div class="feature-icon">⌕</div><h3>Discover opportunities</h3><p>Browse available roles, locations, employment types, and job requirements in one place.</p></article>
+                    <article class="feature-card"><div class="feature-icon">✓</div><h3>Track applications</h3><p>Keep your applications and saved opportunities organized throughout your job search.</p></article>
+                    <article class="feature-card"><div class="feature-icon">▤</div><h3>Efficient hiring</h3><p>Administrators can publish openings and manage candidate applications from a central dashboard.</p></article>
+                </div>
+            </div>
+        </section>
 
-        <h1>
-                Welcome to job in need  
-        </h1>
+        <section class="section how-section">
+            <div class="section-inner">
+                <div class="section-heading">
+                    <span class="eyebrow">How it works</span>
+                    <h2>Your next step, made simple</h2>
+                </div>
+                <div class="steps">
+                    <div class="step"><div class="step-number">1</div><h3>Create an account</h3><p>Join Job In Need as a job seeker or sign in to your existing account.</p></div>
+                    <div class="step"><div class="step-number">2</div><h3>Explore jobs</h3><p>Review roles and opportunities that align with your goals and experience.</p></div>
+                    <div class="step"><div class="step-number">3</div><h3>Apply and grow</h3><p>Apply, save roles, and manage your career activity with confidence.</p></div>
+                </div>
+            </div>
+        </section>
 
-        <p>
-            Where you meet yours first job
-        </p>
+        <section class="section audience-section">
+            <div class="section-inner">
+                <div class="section-heading">
+                    <span class="eyebrow">For every side of hiring</span>
+                    <h2>Designed for seekers and administrators</h2>
+                </div>
+                <div class="audience-grid">
+                    <article class="audience-card"><h3>For job seekers</h3><p>Take control of your job search with a clear and organized experience.</p><ul><li>Explore available jobs</li><li>Save preferred roles</li><li>Review application history</li></ul></article>
+                    <article class="audience-card"><h3>For employers & administrators</h3><p>Manage roles and candidate activity through purpose-built workflows.</p><ul><li>Create and update jobs</li><li>Review applicants</li><li>Maintain hiring records</li></ul></article>
+                    <article class="audience-card"><h3>One trusted platform</h3><p>Bring career discovery and hiring operations together in a consistent workspace.</p><ul><li>Clear navigation</li><li>Centralized information</li><li>Responsive access</li></ul></article>
+                </div>
+            </div>
+        </section>
+    </main>
 
-    </div>
-
-    <br>
-
-    <!-- Signup Section -->
-    <div align="center">
-
-        <h5>If new user:</h5>
-
-        <a href="open_signup">
-            <font color="blue" size="5">Signup</font>
-        </a>
-
-    </div>
-
-    <br>
-
-    <!-- Signin Section -->
-    <div align="center">
-
-        <h5>If existing user:</h5>
-
-        <a href="open_signin">
-            <font color="blue" size="5">Sign in</font>
-        </a>
-
-    </div>
-
+    <footer class="landing-footer" id="contact">
+        <div class="footer-inner">
+            <div><a class="brand" href="{% url 'index' %}"><span class="brand-mark">JN</span><span>Job In Need</span></a><div class="footer-copy">A professional bridge between capable people and meaningful career opportunities.</div></div>
+            <div class="footer-links"><a href="{% url 'open_signin' %}">Sign In</a><a href="{% url 'open_signup' %}">Sign Up</a><a href="#features">Features</a></div>
+        </div>
+        <div class="copyright">© {% now "Y" %} Job In Need. All rights reserved.</div>
+    </footer>
 </body>
 </html>

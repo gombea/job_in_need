@@ -2,7 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns=[
-    path('',views.index),
+    path('', views.index, name="index"),
     path('open_signup', views.open_signup, name="open_signup"),
     path('signup', views.signup, name="signup"),
     path('open_signin', views.open_signin, name="open_signin"),
@@ -29,7 +29,9 @@ urlpatterns=[
     path('apply_job/<int:job_id>/<str:username>/', views.apply_job, name='apply_job'),
     path('application_history/<str:username>/', views.application_history, name='application_history'),
     path('job_seeker_home/<str:username>/', views.job_seeker_home, name='job_seeker_home'),
+    path('analytics/<str:username>/', views.analytics, name='analytics'),
     path('view_candidate/', views.view_candidate, name='view_candidate'),
+    path('chatbot/', views.chatbot, name='chatbot'),
 
 
 ]  

@@ -32,6 +32,10 @@
         <!-- Navigation -->
         <div class="nav-links">
 
+            <a href="{% url 'analytics' username %}" class="btn-nav">
+    ANALYTICS DASHBOARD
+</a>
+
             <a href="{% url 'saved_jobs' username %}" class="btn-nav">
     SAVED JOBS
 </a>
@@ -328,5 +332,6 @@
 
     </div>
 
+    {% include 'delivery/chatbot_widget.html' %}
 </body>
 </html>

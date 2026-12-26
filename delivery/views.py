@@ -1,7 +1,197 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from .models import Customer, JobNotification, SavedJob, AppliedJob
 from django.db.models import Q
+from .chatbot import chatbot_response
+import re
+from collections import Counter, defaultdict
+import json
+
+
+def parse_salary_annual(value):
+    """Convert common salary strings to an annual INR estimate, or None."""
+    if not value:
+        return None
+    text = str(value).lower().replace(',', '')
+    numbers = [float(n) for n in re.findall(r'\d+(?:\.\d+)?', text)]
+    if not numbers:
+        return None
+    amount = sum(numbers) / len(numbers)
+
+    if 'lpa' in text or 'lakh' in text or 'lac' in text:
+        return amount * 100000
+    if 'month' in text or re.search(r'\bpm\b|\b/m\b|per month', text):
+        if 'k' in text:
+            return amount * 1000 * 12
+        return amount * 12
+    if re.search(r'\b(c?tc)\b', text):
+        return amount
+    if 'k' in text:
+        return amount * 1000 * 12
+    if amount >= 10000:
+        return amount
+    if amount > 0:
+        return amount * 100000
+    return None
+
+
+def split_skills(value):
+    if not value:
+        return []
+    parts = re.split(r'[,\n;/|]+', str(value))
+    return list(dict.fromkeys(p.strip() for p in parts if p.strip()))
+
+
+def analytics(request, username):
+    customer = get_object_or_404(Customer, username=username)
+    if not request.session.get("authenticated") or request.session.get("user_username") != username:
+        return redirect('open_signin')
+
+    available = [job for job in JobNotification.objects.all() if (job.job_status or '').lower() != 'closed']
+
+    employment = request.GET.get('employment', '').strip()
+    role = request.GET.get('role', '').strip()
+    company = request.GET.get('company', '').strip()
+    location = request.GET.get('location', '').strip()
+    salary_range = request.GET.get('salary_range', '').strip()
+
+    def in_salary_range(job):
+        if not salary_range:
+            return True
+        annual = parse_salary_annual(job.salary_package)
+        if annual is None:
+            return salary_range == 'unknown'
+        lakhs = annual / 100000
+        ranges = {
+            'under-3': lakhs < 3,
+            '3-6': 3 <= lakhs < 6,
+            '6-10': 6 <= lakhs < 10,
+            '10-plus': lakhs >= 10,
+        }
+        return ranges.get(salary_range, True)
+
+    filtered = [
+        job for job in available
+        if (not employment or job.employment_type == employment)
+        and (not role or job.job_role == role)
+        and (not company or job.company_name == company)
+        and (not location or job.job_location == location)
+        and in_salary_range(job)
+    ]
+
+    applied_entries = AppliedJob.objects.filter(customer=customer).select_related('job').order_by('-applied_at')
+    saved_entries = SavedJob.objects.filter(customer=customer).select_related('job').order_by('-saved_at')
+
+    salaries = [(job, parse_salary_annual(job.salary_package)) for job in filtered]
+    valid_salaries = [(job, value) for job, value in salaries if value is not None]
+    salary_values = [value for _, value in valid_salaries]
+    average_salary = sum(salary_values) / len(salary_values) if salary_values else None
+    minimum_salary = min(salary_values) if salary_values else None
+    maximum_salary = max(salary_values) if salary_values else None
+
+    def count_by(attr):
+        counts = Counter(getattr(job, attr) or 'Not specified' for job in filtered)
+        return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
+
+    employment_counts = Counter(job.employment_type or 'Not specified' for job in filtered)
+    role_counts = count_by('job_role')
+    company_counts = count_by('company_name')
+    location_counts = count_by('job_location')
+
+    salary_bins = {'< 3 LPA': 0, '3-6 LPA': 0, '6-10 LPA': 0, '10+ LPA': 0}
+    for _, annual in valid_salaries:
+        lakhs = annual / 100000
+        if lakhs < 3:
+            salary_bins['< 3 LPA'] += 1
+        elif lakhs < 6:
+            salary_bins['3-6 LPA'] += 1
+        elif lakhs < 10:
+            salary_bins['6-10 LPA'] += 1
+        else:
+            salary_bins['10+ LPA'] += 1
+
+    company_salary = defaultdict(list)
+    role_salary = defaultdict(list)
+    for job, annual in valid_salaries:
+        company_salary[job.company_name].append(annual)
+        role_salary[job.job_role].append(annual)
+
+    def averages(values):
+        return {key: sum(items) / len(items) for key, items in values.items()}
+
+    top_companies = sorted(
+        ((company, sum(values) / len(values)) for company, values in company_salary.items()),
+        key=lambda item: item[1],
+        reverse=True,
+    )[:10]
+
+    top_jobs = sorted(valid_salaries, key=lambda item: item[1], reverse=True)[:5]
+
+    user_skills = split_skills(customer.skills)
+    if not user_skills:
+        for entry in list(applied_entries) + list(saved_entries):
+            user_skills.extend(split_skills(entry.job.required_skills))
+        user_skills = list(dict.fromkeys(user_skills))
+    user_skill_keys = {skill.casefold() for skill in user_skills}
+
+    recommendations = []
+    for job in filtered:
+        required = split_skills(job.required_skills)
+        required_keys = {skill.casefold() for skill in required}
+        matched = sorted(user_skill_keys & required_keys)
+        match_percentage = round((len(matched) / len(required_keys)) * 100) if required_keys else 0
+        recommendations.append({
+            'job': job,
+            'match_percentage': match_percentage,
+            'matched_skills': matched,
+        })
+    recommendations.sort(key=lambda item: item['match_percentage'], reverse=True)
+
+    matching_skill_count = sum(
+        1 for job in filtered
+        if user_skill_keys & {skill.casefold() for skill in split_skills(job.required_skills)}
+    )
+
+    chart_data = {
+        'employment': {'labels': list(employment_counts.keys()), 'values': list(employment_counts.values())},
+        'roles': {'labels': list(role_counts.keys()), 'values': list(role_counts.values())},
+        'companies': {'labels': list(company_counts.keys()), 'values': list(company_counts.values())},
+        'salaryBins': {'labels': list(salary_bins.keys()), 'values': list(salary_bins.values())},
+        'topCompanies': {'labels': [name for name, _ in top_companies], 'values': [round(value / 100000, 2) for _, value in top_companies]},
+        'locations': {'labels': list(location_counts.keys()), 'values': list(location_counts.values())},
+        'salaryRoles': {'labels': list(sorted(role_salary.keys())), 'values': [round(averages(role_salary)[key] / 100000, 2) for key in sorted(role_salary.keys())]},
+        'salaryCompanies': {'labels': list(sorted(company_salary.keys())), 'values': [round(averages(company_salary)[key] / 100000, 2) for key in sorted(company_salary.keys())]},
+    }
+
+    def format_lpa(value):
+        return round(value / 100000, 2) if value is not None else None
+
+    context = {
+        'customer': customer,
+        'username': username,
+        'jobs': filtered,
+        'recommendations': recommendations[:12],
+        'available_count': len(filtered),
+        'applied_count': applied_entries.count(),
+        'saved_count': saved_entries.count(),
+        'matching_skill_count': matching_skill_count,
+        'average_salary': format_lpa(average_salary),
+        'minimum_salary': format_lpa(minimum_salary),
+        'maximum_salary': format_lpa(maximum_salary),
+        'top_jobs': top_jobs,
+        'top_companies_salary': top_companies,
+        'employment_options': ['Full-Time', 'Part-Time', 'Internship'],
+        'role_options': sorted({job.job_role for job in available if job.job_role}),
+        'company_options': sorted({job.company_name for job in available if job.company_name}),
+        'location_options': sorted({job.job_location for job in available if job.job_location}),
+        'filters': {'employment': employment, 'role': role, 'company': company, 'location': location, 'salary_range': salary_range},
+        'recent_applied': applied_entries[:8],
+        'recent_saved': saved_entries[:8],
+        'recent_posted': sorted(filtered, key=lambda job: job.posted_date, reverse=True)[:8],
+        'chart_data': chart_data,
+        'user_skills': user_skills,
+    }
+    return render(request, 'delivery/analytics_dashboard.html', context)
 
 
 
@@ -22,6 +212,7 @@ def signup(request):
         email = request.POST.get('email')
         mobile = request.POST.get('mobile')
         address = request.POST.get('address')
+        skills = request.POST.get('skills', '').strip()
 
         # Check whether username already exists
         if Customer.objects.filter(username=username).exists():
@@ -33,7 +224,8 @@ def signup(request):
                 password=password,
                 email=email,
                 mobile=mobile,
-                address=address
+                address=address,
+                skills=skills
             )
 
             return render(request,'delivery/signin.html')
@@ -54,10 +246,13 @@ def signin(request):
         password = request.POST.get('password')
 
         try:
-            Customer.objects.get(
+            customer = Customer.objects.get(
                 username=username,
                 password=password
             )
+            request.session["authenticated"] = True
+            request.session["user_username"] = customer.username
+            request.session["user_role"] = "admin" if customer.username.lower() == "admin" else "seeker"
 
             if username.lower() == 'admin':
                 return render(
@@ -375,3 +570,20 @@ def view_candidate(request):
         'delivery/view_candidate.html',
         context
     )
+
+
+def chatbot(request):
+    if not request.session.get("authenticated"):
+        return JsonResponse({"error": "Please sign in to use the chatbot."}, status=401)
+    if request.method != "POST":
+        return JsonResponse({"error": "POST request required."}, status=405)
+
+    message = request.POST.get("message", "").strip()
+    response = chatbot_response(
+        message,
+        request.session.get("user_role"),
+        request.session.get("user_username"),
+        request.session.get("chatbot_job_ids", []),
+    )
+    request.session["chatbot_job_ids"] = [job["id"] for job in response.get("jobs", [])]
+    return JsonResponse(response)

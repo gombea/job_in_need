@@ -1,0 +1,29 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'chatbot.css' %}">
+
+<div id="chatbot-widget" data-endpoint="{% url 'chatbot' %}">
+    <button id="chatbot-toggle" type="button" aria-label="Open Job In Need AI Assistant">AI</button>
+    <section id="chatbot-window" aria-label="Job In Need AI Assistant" hidden>
+        <header>
+            <div>
+                <strong>Job In Need AI Assistant</strong>
+                <small>Live database assistant</small>
+            </div>
+            <button id="chatbot-close" type="button" aria-label="Close">×</button>
+        </header>
+        <div id="chatbot-messages">
+            <div class="chatbot-message bot">Hello! Welcome to Job In Need AI Assistant. I can help you find jobs, understand job requirements and track your applications.</div>
+        </div>
+        <div class="chatbot-suggestions">
+            <button type="button" data-message="Find Python jobs">Find Python jobs</button>
+            <button type="button" data-message="Show fresher jobs">Show fresher jobs</button>
+            <button type="button" data-message="How can I track my applications?">Track applications</button>
+        </div>
+        <form id="chatbot-form">
+            {% csrf_token %}
+            <input id="chatbot-input" name="message" maxlength="500" autocomplete="off" placeholder="Ask about jobs..." required>
+            <button type="submit">Send</button>
+        </form>
+    </section>
+</div>
+<script src="{% static 'chatbot.js' %}" defer></script>

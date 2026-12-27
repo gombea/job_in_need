@@ -151,7 +151,7 @@ class ChatbotTests(TestCase):
             "address": "New address",
             "skills": "Python, SQL",
         })
-        self.assertEqual(registration.status_code, 200)
+        self.assertRedirects(registration, reverse("open_signin"))
         self.assertTrue(Customer.objects.filter(username="new-seeker").exists())
 
     def test_analytics_dashboard_renders_with_database_data(self):

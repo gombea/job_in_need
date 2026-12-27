@@ -132,7 +132,13 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    'staticfiles': {
+        'BACKEND': (
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+            if os.getenv('RENDER_EXTERNAL_HOSTNAME')
+            else 'django.contrib.staticfiles.storage.StaticFilesStorage'
+        )
+    },
 }
 
 CSRF_TRUSTED_ORIGINS = [

@@ -26,7 +26,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-^h9asu&@g3iynz!ayqtj+#q)@hwh&s9uet@ayvqhnn*@suzy-+')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
+DEBUG = os.getenv(
+    'DJANGO_DEBUG',
+    'False' if os.getenv('RENDER_EXTERNAL_HOSTNAME') else 'True',
+).lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = [host.strip() for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host.strip()]
 if os.getenv('RENDER_EXTERNAL_HOSTNAME'):

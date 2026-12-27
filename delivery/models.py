@@ -2,11 +2,11 @@ from django.db import models
 
 # Create your models here.
 class Customer(models.Model):
-    username = models.CharField(max_length = 20)
-    password = models.CharField(max_length = 20)
-    email = models.CharField(max_length = 20)
+    username = models.CharField(max_length=150)
+    password = models.CharField(max_length=128)
+    email = models.CharField(max_length=254)
     mobile = models.CharField(max_length = 10)
-    address = models.CharField(max_length = 50)
+    address = models.CharField(max_length=255)
     skills = models.CharField(max_length=300, blank=True, default='')
 
 

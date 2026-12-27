@@ -1,11 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, JsonResponse
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import DatabaseError, IntegrityError, transaction
 from .models import Customer, JobNotification, SavedJob, AppliedJob
 from django.db.models import Q
 from .chatbot import chatbot_response
 import re
 from collections import Counter, defaultdict
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def parse_salary_annual(value):
@@ -207,28 +212,32 @@ def open_signup(request):
 
 def signup(request):
     if request.method == 'POST':
-        username = request.POST.get('username').strip()
-        password = request.POST.get('password')
-        email = request.POST.get('email')
-        mobile = request.POST.get('mobile')
-        address = request.POST.get('address')
-        skills = request.POST.get('skills', '').strip()
+        username = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+        email = (request.POST.get('email') or '').strip()
+        mobile = (request.POST.get('mobile') or '').strip()
+        address = (request.POST.get('address') or '').strip()
+        skills = (request.POST.get('skills') or '').strip()
 
         # Check whether username already exists
         if Customer.objects.filter(username=username).exists():
             return HttpResponse("Duplicate username!")
 
-        else:
-            Customer.objects.create(
-                username=username,
-                password=password,
-                email=email,
-                mobile=mobile,
-                address=address,
-                skills=skills
-            )
+        try:
+            with transaction.atomic():
+                Customer.objects.create(
+                    username=username,
+                    password=make_password(password),
+                    email=email,
+                    mobile=mobile,
+                    address=address,
+                    skills=skills
+                )
+        except (IntegrityError, DatabaseError) as exc:
+            logger.exception("Customer signup failed for username %s", username)
+            return HttpResponse("Unable to create account. Please check your details and try again.", status=400)
 
-            return render(request,'delivery/signin.html')
+        return redirect('open_signin')
 
     return render(request, 'delivery/signup.html')
 
@@ -243,40 +252,45 @@ def signin(request):
     if request.method == "POST":
 
         username = request.POST.get('username')
-        password = request.POST.get('password')
+        password = request.POST.get('password') or ''
 
-        try:
-            customer = Customer.objects.get(
-                username=username,
-                password=password
-            )
-            request.session["authenticated"] = True
-            request.session["user_username"] = customer.username
-            request.session["user_role"] = "admin" if customer.username.lower() == "admin" else "seeker"
+        customer = Customer.objects.filter(username=username).first()
+        if customer:
+            password_matches = check_password(password, customer.password)
 
-            if username.lower() == 'admin':
-                return render(
-                    request,
-                    'delivery/admin_home.html'
-                )
+            # Upgrade existing records that were stored by the legacy plaintext implementation.
+            if not password_matches and customer.password == password:
+                password_matches = True
+                customer.password = make_password(password)
+                customer.save(update_fields=['password'])
 
-            else:
-                # Fetch all job notifications
-                jobList = JobNotification.objects.all()
+            if password_matches:
+                request.session["authenticated"] = True
+                request.session["user_username"] = customer.username
+                request.session["user_role"] = "admin" if customer.username.lower() == "admin" else "seeker"
 
-                context = {
-                    "jobList": jobList,
-                    "username": username
-                }
+                if username.lower() == 'admin':
+                    return render(
+                        request,
+                        'delivery/admin_home.html'
+                    )
 
-                return render(
-                    request,
-                    'delivery/job_sekker_home.html',
-                    context
-                )
+                else:
+                    # Fetch all job notifications
+                    jobList = JobNotification.objects.all()
 
-        except Customer.DoesNotExist:
-            return HttpResponse("Please signup before signin")
+                    context = {
+                        "jobList": jobList,
+                        "username": username
+                    }
+
+                    return render(
+                        request,
+                        'delivery/job_sekker_home.html',
+                        context
+                    )
+
+        return HttpResponse("Please signup before signin")
 
     return render(request, 'delivery/signin.html')
 
